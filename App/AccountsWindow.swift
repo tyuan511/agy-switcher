@@ -68,10 +68,12 @@ struct AccountsWindow: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                Button(language.text("刷新配额"), systemImage: "arrow.clockwise") { model.refresh() }
-                    .labelStyle(.iconOnly)
-                    .disabled(model.accounts.isEmpty || !model.refreshing.isEmpty)
-                    .help(language.text("刷新所有账号的配额"))
+                if model.preferences.showQuota {
+                    Button(language.text("刷新配额"), systemImage: "arrow.clockwise") { model.refresh() }
+                        .labelStyle(.iconOnly)
+                        .disabled(model.accounts.isEmpty || !model.refreshing.isEmpty)
+                        .help(language.text("刷新所有账号的配额"))
+                }
                 Button(language.text("添加账号"), systemImage: "plus") { model.add() }
                     .labelStyle(.iconOnly)
                     .disabled(!model.loaded || model.changing)
@@ -95,7 +97,7 @@ struct AccountsWindow: View {
     private var banner: some View {
         if let message = model.message {
             MessageBar(text: message, symbol: "exclamationmark.circle.fill", tone: .error, dismiss: model.dismissMessage)
-        } else if model.keychainPermissionRequired {
+        } else if model.keychainPermissionRequired, model.preferences.showQuota {
             MessageBar(
                 text: language.text("需要钥匙串权限以自动刷新配额。请在弹窗中选择「始终允许」。"),
                 symbol: "key.fill",

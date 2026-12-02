@@ -9,6 +9,7 @@ struct SettingsPage: View {
     @Environment(\.appearsActive) private var appearsActive
     @State private var loginItemStatus = SMAppService.mainApp.status
     @State private var loginItemError: String?
+    @State private var showingQuotaRiskAlert = false
 
     var body: some View {
         Form {
@@ -48,10 +49,24 @@ struct SettingsPage: View {
                 }
             }
             Section(language.text("配额刷新")) {
+                Toggle(isOn: Binding(
+                    get: { preferences.showQuota },
+                    set: { enabled in
+                        if enabled {
+                            showingQuotaRiskAlert = true
+                        } else {
+                            preferences.showQuota = false
+                        }
+                    }
+                )) {
+                    Text(language.text("显示并查询配额"))
+                    Text(language.text("通过 OAuth 信息查询额度存在封号风险，默认关闭。开启后需手动刷新。"))
+                }
                 Toggle(isOn: $preferences.automaticallyRefreshQuota) {
                     Text(language.text("自动刷新配额"))
                     Text(language.text("打开账号管理或菜单栏弹窗时，按设定间隔检查并刷新配额。"))
                 }
+                .disabled(!preferences.showQuota)
                 Picker(language.text("刷新间隔"), selection: $preferences.quotaRefreshInterval) {
                     ForEach(QuotaRefreshInterval.allCases, id: \.self) { interval in
                         let duration = Duration.seconds(interval.seconds)
@@ -59,7 +74,7 @@ struct SettingsPage: View {
                             .tag(interval)
                     }
                 }
-                .disabled(!preferences.automaticallyRefreshQuota)
+                .disabled(!preferences.showQuota || !preferences.automaticallyRefreshQuota)
             }
             AccountTransferSettings(model: model)
             if updater.enabled {
@@ -69,6 +84,14 @@ struct SettingsPage: View {
         .formStyle(.grouped)
         .onChange(of: appearsActive, initial: true) { _, active in
             if active { loginItemStatus = SMAppService.mainApp.status }
+        }
+        .alert(language.text("确认开启配额查询？"), isPresented: $showingQuotaRiskAlert) {
+            Button(language.text("取消"), role: .cancel) {}
+            Button(language.text("仍然开启"), role: .destructive) {
+                preferences.showQuota = true
+            }
+        } message: {
+            Text(language.text("通过 OAuth 凭据信息查询账号额度可能会导致账号被封禁（封号）。建议仅在需要时手动刷新，相关风险由您自行承担。"))
         }
     }
 

@@ -42,6 +42,7 @@ final class AppPreferences {
         static let language = "appLanguage"
         static let appearance = "appAppearance"
         static let windowCloseBehavior = "windowCloseBehavior"
+        static let showQuota = "showQuota"
         static let automaticallyRefreshQuota = "automaticallyRefreshQuota"
         static let quotaRefreshInterval = "quotaRefreshIntervalMinutes"
     }
@@ -60,6 +61,10 @@ final class AppPreferences {
         didSet { defaults.set(windowCloseBehavior.rawValue, forKey: Key.windowCloseBehavior) }
     }
 
+    var showQuota: Bool {
+        didSet { defaults.set(showQuota, forKey: Key.showQuota) }
+    }
+
     var automaticallyRefreshQuota: Bool {
         didSet { defaults.set(automaticallyRefreshQuota, forKey: Key.automaticallyRefreshQuota) }
     }
@@ -73,7 +78,8 @@ final class AppPreferences {
         language = defaults.string(forKey: Key.language).flatMap(AppLanguage.init(rawValue:)) ?? .simplifiedChinese
         appearance = defaults.string(forKey: Key.appearance).flatMap(Appearance.init(rawValue:)) ?? .system
         windowCloseBehavior = Self.storedWindowCloseBehavior(in: defaults)
-        automaticallyRefreshQuota = defaults.object(forKey: Key.automaticallyRefreshQuota) as? Bool ?? true
+        showQuota = defaults.object(forKey: Key.showQuota) as? Bool ?? false
+        automaticallyRefreshQuota = defaults.object(forKey: Key.automaticallyRefreshQuota) as? Bool ?? false
         quotaRefreshInterval = QuotaRefreshInterval(rawValue: defaults.integer(forKey: Key.quotaRefreshInterval)) ?? .fiveMinutes
     }
 

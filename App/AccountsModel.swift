@@ -108,7 +108,7 @@ final class AccountsModel {
             await readActiveAccount()
         }
 
-        guard preferences.automaticallyRefreshQuota else { return }
+        guard preferences.showQuota, preferences.automaticallyRefreshQuota else { return }
         let interval = preferences.quotaRefreshInterval
         let now = Date.now
         let stale = accounts.filter { account in
@@ -125,6 +125,7 @@ final class AccountsModel {
                 await surfaceOpened()
                 return
             }
+            guard preferences.showQuota else { return }
             enqueueRefresh(id.map { [$0] } ?? accounts.map(\.id), interaction: .allowed)
             if !changing { await readActiveAccount() }
         }
@@ -148,7 +149,9 @@ final class AccountsModel {
                 needsAuthorization.remove(added.id)
                 keychainPermissionRequired = false
                 await readActiveAccount()
-                enqueueRefresh([added.id], interaction: .disallowed)
+                if preferences.showQuota, preferences.automaticallyRefreshQuota {
+                    enqueueRefresh([added.id], interaction: .disallowed)
+                }
             } catch is CancellationError {
                 // Cancellation is exposed by the authorization sheet.
             } catch {

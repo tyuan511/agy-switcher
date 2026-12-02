@@ -84,6 +84,7 @@ struct AccountQuota: View {
 
     private var refreshing: Bool { model.refreshing.contains(account.id) }
     private var current: Bool { model.active == .managed(account.id) }
+    private var showQuota: Bool { model.preferences.showQuota }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
@@ -92,18 +93,20 @@ struct AccountQuota: View {
                     .font(.headline)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                if let plan = account.quota?.tier, !plan.isEmpty {
+                if showQuota, let plan = account.quota?.tier, !plan.isEmpty {
                     SubscriptionBadge(plan: plan)
                         .fixedSize()
                 }
                 Spacer(minLength: 4)
-                if refreshing {
+                if showQuota, refreshing {
                     ProgressView().controlSize(.small).accessibilityLabel(language.text("正在刷新配额"))
                 }
                 if let remove {
                     Menu {
-                        Button(language.text("刷新配额"), systemImage: "arrow.clockwise") { model.refresh(account.id) }
-                            .disabled(refreshing)
+                        if showQuota {
+                            Button(language.text("刷新配额"), systemImage: "arrow.clockwise") { model.refresh(account.id) }
+                                .disabled(refreshing)
+                        }
                         Button(language.text("重新授权"), systemImage: "person.crop.circle") { model.add(account) }
                             .disabled(model.changing || refreshing)
                         Button(language.text("移除账号"), systemImage: "trash", role: .destructive, action: remove)
@@ -127,37 +130,39 @@ struct AccountQuota: View {
                 }
             }
 
-            if let snapshot = account.quota {
-                QuotaUsage(snapshot: snapshot)
-            } else if !refreshing && model.quotaErrors[account.id] == nil {
-                Text(language.text("暂无配额")).font(.caption).foregroundStyle(.secondary)
-            }
-
-            if let error = model.quotaErrors[account.id] {
-                let needsAuth = model.needsAuthorization.contains(account.id)
-                let title = language.text(needsAuth ? "需要重新授权" : "配额刷新失败")
-                let tint: Color = needsAuth ? .orange : .red
-                HStack(spacing: 8) {
-                    Image(systemName: needsAuth ? "exclamationmark.triangle.fill" : "exclamationmark.circle.fill")
-                        .foregroundStyle(tint)
-                        .accessibilityHidden(true)
-                    Text(title)
-                        .foregroundStyle(.secondary)
-                    Spacer(minLength: 4)
-                    if needsAuth {
-                        Button(language.text("重新授权")) { model.add(account) }
-                            .buttonStyle(.glass)
-                            .controlSize(.mini)
-                            .disabled(model.changing || refreshing)
-                    } else {
-                        Button(language.text("重试")) { model.refresh(account.id) }
-                            .buttonStyle(.glass)
-                            .controlSize(.mini)
-                            .disabled(refreshing)
-                    }
+            if showQuota {
+                if let snapshot = account.quota {
+                    QuotaUsage(snapshot: snapshot)
+                } else if !refreshing && model.quotaErrors[account.id] == nil {
+                    Text(language.text("暂无配额")).font(.caption).foregroundStyle(.secondary)
                 }
-                .font(.caption)
-                .help(language.errorDescription(error))
+
+                if let error = model.quotaErrors[account.id] {
+                    let needsAuth = model.needsAuthorization.contains(account.id)
+                    let title = language.text(needsAuth ? "需要重新授权" : "配额刷新失败")
+                    let tint: Color = needsAuth ? .orange : .red
+                    HStack(spacing: 8) {
+                        Image(systemName: needsAuth ? "exclamationmark.triangle.fill" : "exclamationmark.circle.fill")
+                            .foregroundStyle(tint)
+                            .accessibilityHidden(true)
+                        Text(title)
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 4)
+                        if needsAuth {
+                            Button(language.text("重新授权")) { model.add(account) }
+                                .buttonStyle(.glass)
+                                .controlSize(.mini)
+                                .disabled(model.changing || refreshing)
+                        } else {
+                            Button(language.text("重试")) { model.refresh(account.id) }
+                                .buttonStyle(.glass)
+                                .controlSize(.mini)
+                                .disabled(refreshing)
+                        }
+                    }
+                    .font(.caption)
+                    .help(language.errorDescription(error))
+                }
             }
         }
     }

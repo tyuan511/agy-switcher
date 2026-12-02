@@ -58,7 +58,7 @@ struct AccountsMenu: View {
 
             if let message = model.message {
                 MessageBar(text: message, symbol: "exclamationmark.circle.fill", tone: .error, dismiss: model.dismissMessage)
-            } else if model.keychainPermissionRequired {
+            } else if model.keychainPermissionRequired, model.preferences.showQuota {
                 MessageBar(
                     text: language.text("需要钥匙串权限以自动刷新配额。请在弹窗中选择「始终允许」。"),
                     symbol: "key.fill",
@@ -97,9 +97,11 @@ struct AccountsMenu: View {
             }
             Divider()
             HStack {
-                Button(language.text("刷新配额"), systemImage: "arrow.clockwise") { model.refresh() }
-                    .buttonStyle(.glass)
-                    .disabled(model.accounts.isEmpty || !model.refreshing.isEmpty)
+                if model.preferences.showQuota {
+                    Button(language.text("刷新配额"), systemImage: "arrow.clockwise") { model.refresh() }
+                        .buttonStyle(.glass)
+                        .disabled(model.accounts.isEmpty || !model.refreshing.isEmpty)
+                }
                 Spacer()
                 Button(language.text("打开窗口"), systemImage: "arrow.up.right.square") {
                     showPage(.accounts)

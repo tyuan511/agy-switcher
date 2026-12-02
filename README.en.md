@@ -11,6 +11,10 @@
   <a href="#build-from-source">Build from source</a>
 </p>
 
+> [!CAUTION]
+> **Serious Warning: Use this project with extreme caution.**
+> Querying account quotas via OAuth credentials/tokens **can result in your account being banned or suspended**. Quota querying is disabled by default so the app only handles switching local accounts. If you choose to manually refresh quotas or enable automatic quota refresh, you assume all risks of account suspension.
+
 ## Installation
 
 AGY Switcher requires **macOS 26 or later**. Choose the installer for your Mac. [GitHub Releases](https://github.com/tyuan511/agy-switcher/releases)
@@ -31,7 +35,7 @@ Release builds check GitHub Releases after launch and every 24 hours while runni
 ## Quick start
 
 1. Open AGY Switcher and click **+** in the upper-right corner of **Accounts**. Use your default browser to authorize a personal Google account with Antigravity access. Repeat for each account you want to add.
-2. Open **Accounts** or the menu bar panel to see the active account, each model group's remaining quota, and when it resets. You can refresh manually or have the app refresh stale quotas when you open either view.
+2. For account safety, **quota querying and display are disabled by default** — the app focuses solely on switching and managing accounts. If you still wish to view remaining quotas and reset countdowns, you can enable **Show and query quotas** in **Settings → Quota Refresh** (a risk warning dialog will appear); automatic refresh remains off by default so you refresh manually when needed.
 3. Click **Switch** next to the account you want to use. If Antigravity is running, AGY Switcher attempts to restart it. Restart `agy` in your terminal to start a session with the new account.
 4. Open **Usage** to see input and output token counts, daily trends, estimated costs in USD, and the cache hit rate for the last 7 or 30 days. Usage comes from local Antigravity and `agy` sessions saved on this Mac.
 

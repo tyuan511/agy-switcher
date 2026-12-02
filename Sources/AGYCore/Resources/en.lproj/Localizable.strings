@@ -35,6 +35,11 @@
 "设置" = "Settings";
 "通用" = "General";
 "配额刷新" = "Quota Refresh";
+"显示并查询配额" = "Show and query quotas";
+"通过 OAuth 信息查询额度存在封号风险，默认关闭。开启后需手动刷新。" = "Querying quotas via OAuth carries a risk of account suspension and is off by default. Refresh manually after enabling.";
+"确认开启配额查询？" = "Enable Quota Query?";
+"仍然开启" = "Enable Anyway";
+"通过 OAuth 凭据信息查询账号额度可能会导致账号被封禁（封号）。建议仅在需要时手动刷新，相关风险由您自行承担。" = "Querying account quotas via OAuth credentials can result in your account being banned or suspended. Manual refresh is recommended when needed, and you assume all risks.";
 "语言" = "Language";
 "外观" = "Appearance";
 "跟随系统" = "System";
